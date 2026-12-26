@@ -16,6 +16,7 @@ check() { # check <descrição> <comando...>
   shift
   if out=$("$@" 2>&1); then
     echo "OK    $name"
+    printf '%s\n' "$out" | grep -E '│ (Requests|Assertions)' | sed 's/^/      /'
   else
     echo "FALHA $name"
     printf '%s\n' "$out" | tail -40 | sed 's/^/      /'

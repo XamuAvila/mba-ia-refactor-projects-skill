@@ -45,7 +45,7 @@ Correção: T-04.
 
 Sinais: serializador que inclui senha ou hash; rota de saúde ou diagnóstico que devolve segredo, caminho de banco ou configuração; número de cartão, token ou chave em `print`/`console.log`.
 
-Correção: T-11.
+Correção: T-11. Mascare o valor e mantenha a chave.
 
 ## AP-07 [HIGH] Regra de negócio na rota ou no controller
 
@@ -69,7 +69,7 @@ Correção: T-08.
 
 Sinais: token previsível montado com o id; rota administrativa sem verificação; o cliente escolhe o próprio papel ou nível de acesso no cadastro.
 
-Correção: T-05. Criar um sistema de autenticação muda o contrato da API: registre o finding e recomende, sem implementar, salvo nos casos do T-05.
+Correção: T-05. Exigir autenticação muda o contrato da API: registre o finding e recomende, sem implementar.
 
 ## AP-11 [HIGH] Configuração de desenvolvimento ligada
 

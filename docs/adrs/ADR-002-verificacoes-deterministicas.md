@@ -37,5 +37,4 @@ A pausa da Fase 2 depende de um humano e não é automatizada.
 ## Consequências
 
 - `estrutura` e `lint` falham até a skill existir e os projetos serem refatorados. Isso é esperado.
-- A coleção Bruno envia o cabeçalho `X-Admin-Token` nas rotas administrativas perigosas. O código original o ignora; o refatorado exige o token. A mesma coleção vale antes e depois.
-- As asserções não dependem de campos sensíveis (senha, chave secreta), que a refatoração remove das respostas.
+- A refatoração preserva o contrato: nenhuma rota passa a exigir autenticação, e valores sensíveis são mascarados mantendo a chave. A coleção Bruno afirma que essas chaves continuam presentes e vale igual antes e depois.

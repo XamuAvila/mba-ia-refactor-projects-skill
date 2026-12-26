@@ -17,6 +17,7 @@ body:json {
 }
 
 assert {
+  res.body.password: isString
   res.status: eq 200
   res.body.name: eq Teste 2
 }

@@ -55,7 +55,7 @@ api() {
     cmd=(.venv/bin/python app.py)
   fi
   log=$(mktemp)
-  ADMIN_TOKEN=token-local-de-teste setsid "${cmd[@]}" >"$log" 2>&1 &
+  setsid "${cmd[@]}" >"$log" 2>&1 &
   pid=$!
   for _ in $(seq 60); do
     curl -s -o /dev/null "http://localhost:$port/" && break

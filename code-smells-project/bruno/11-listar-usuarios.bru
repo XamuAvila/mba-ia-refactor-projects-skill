@@ -11,6 +11,7 @@ get {
 }
 
 assert {
+  res.body.dados[0].senha: isString
   res.status: eq 200
   res.body.dados: isArray
 }

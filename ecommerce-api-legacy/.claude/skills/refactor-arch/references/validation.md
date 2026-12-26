@@ -11,11 +11,11 @@ A Fase 3 só termina com três verdes: aplicação sobe, coleção de API passa 
 5. Guarde o resultado. Se algo falhar aqui, o erro é da coleção (ou um bug já existente, que deve ser anotado): ajuste antes de refatorar.
 6. Encerre o processo que você iniciou, pelo PID. Não encerre processos que não são seus; se a porta estiver ocupada, use outra pela variável de ambiente ou avise.
 
-Se a coleção envia `X-Admin-Token`, suba a aplicação com `ADMIN_TOKEN` igual ao valor do ambiente Bruno. Se não envia e o T-05 se aplica, acrescente o cabeçalho às requisições dessas rotas.
+Inclua asserções de presença das chaves que carregam valor sensível: elas precisam continuar no corpo depois da refatoração.
 
 ## 2. Depois de refatorar
 
-Banco limpo, mesmo comando de boot, mesma coleção. Nenhuma asserção é afrouxada para passar; só se ajusta a que dependia de um campo sensível removido, e isso vai para o resumo. Confira também a lista de endpoints registrados contra o inventário.
+Banco limpo, mesmo comando de boot, mesma coleção. Nenhuma asserção é afrouxada para passar; só se ajusta a que comparava um valor sensível agora mascarado, e isso vai para o resumo. Nenhuma requisição ganha cabeçalho de autenticação novo, e os corpos mantêm as mesmas chaves. Confira também a lista de endpoints registrados contra o inventário.
 
 ## 3. Lint de arquitetura
 

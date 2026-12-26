@@ -19,7 +19,7 @@ Os três projetos partem de lugares diferentes: quatro arquivos soltos (Python),
 │   ├── controllers/
 │   │   └── <entidade>_controller  lê a requisição, chama models, monta a resposta
 │   ├── views/routes             só liga método e caminho a um controller
-│   ├── middlewares/             tratamento central de erros e guardas
+│   ├── middlewares/             tratamento central de erros
 │   ├── services/                opcional: só I/O externo (e-mail, gateway)
 │   └── app                      composition root: cria, injeta e registra
 └── app.py                       só em Python, se era o comando de entrada

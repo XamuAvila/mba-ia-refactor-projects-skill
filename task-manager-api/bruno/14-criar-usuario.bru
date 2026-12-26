@@ -23,6 +23,7 @@ vars:post-response {
 }
 
 assert {
+  res.body.password: isString
   res.status: eq 201
   res.body.email: eq teste@example.com
 }

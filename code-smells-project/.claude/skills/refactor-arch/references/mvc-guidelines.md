@@ -12,7 +12,7 @@
 │   ├── controllers/
 │   │   └── <entidade>_controller
 │   ├── views/routes             só liga método e caminho a um controller
-│   ├── middlewares/             tratamento central de erros e guardas
+│   ├── middlewares/             tratamento central de erros
 │   ├── services/                opcional: só I/O externo (e-mail, gateway)
 │   └── app                      composition root
 └── app.py                       só em Python, se era o comando de entrada
@@ -28,7 +28,7 @@
 | `models` | consultas, transações, entidades, invariantes e cálculos de negócio | ler a requisição, montar resposta HTTP |
 | `controllers` | validar a entrada, chamar models, escolher status e corpo | SQL, regra de negócio |
 | `views/routes` | método + caminho -> controller | lógica; importar models |
-| `middlewares` | traduzir erros em resposta, guardar rotas | depender de models ou controllers |
+| `middlewares` | traduzir erros em resposta | depender de models ou controllers |
 | `app` | criar banco, models e controllers, injetar, registrar rotas e middlewares | regra de negócio |
 
 Dependências apontam para dentro: `views -> controllers -> models -> config`. Só `app` conhece tudo.
@@ -43,19 +43,17 @@ Toda credencial e todo valor que muda entre ambientes vem do ambiente, com um pa
 - `DEBUG`: falso.
 - `HOST`: `127.0.0.1`.
 - Chave de assinatura ausente: gere uma aleatória no boot e avise no log.
-- Token administrativo ausente: as rotas do T-05 ficam fechadas.
 - Credencial de serviço externo ausente: a integração fica desligada e registra no log.
 
 Documente as variáveis num `.env.example` sem valores reais.
 
 ## Contrato da API
 
-Mesmo método, caminho, status, chaves do corpo e mensagens de sucesso e de erro tratado. As únicas mudanças permitidas, todas listadas no resumo final:
+Mesmo método, caminho, status, chaves do corpo e mensagens de sucesso e de erro tratado. Nenhuma rota passa a exigir autenticação que não exigia: falta de autenticação é finding (CRITICAL ou HIGH) com recomendação, não mudança da Fase 3. As únicas mudanças permitidas, todas listadas no resumo final:
 
-1. Campos sensíveis saem das respostas.
+1. Valor sensível (senha, hash, segredo) é mascarado; a chave continua no corpo.
 2. Erro inesperado devolve mensagem genérica em vez do texto da exceção.
-3. Rotas perigosas passam a exigir o token administrativo.
-4. Entrada inválida que causava 500 ou derrubava o processo passa a devolver 400.
+3. Entrada inválida que causava 500 ou derrubava o processo passa a devolver 400.
 
 ## Projetos que já têm camadas
 

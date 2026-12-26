@@ -11,6 +11,7 @@ get {
 }
 
 assert {
+  res.body.password: isString
   res.status: eq 200
   res.body.email: eq joao@email.com
   res.body.tasks: isArray

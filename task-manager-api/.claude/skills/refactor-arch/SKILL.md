@@ -31,7 +31,7 @@ Só depois do `y`.
 1. Salve o relatório da Fase 2, sem alterar o texto, em `reports/audit-<nome-da-pasta-do-projeto>.md` na raiz do repositório git (ou no próprio projeto, se não houver repositório).
 2. Leia `references/mvc-guidelines.md`, `references/playbook.md` e `references/validation.md`.
 3. Faça a linha de base da validação antes de mudar qualquer código.
-4. Refatore em passos que deixam a aplicação subindo: configuração, models, controllers, rotas e composition root, middlewares, e então o restante dos findings. Corrija todos os findings; o que não der para corrigir sem mudar o contrato fica registrado com o motivo.
+4. Refatore em passos que deixam a aplicação subindo: configuração, models, controllers, rotas e composition root, middlewares, e então o restante dos findings. Corrija todos os findings; o que não der para corrigir sem mudar o contrato fica registrado com o motivo. Nenhuma rota pode passar a exigir autenticação que não exigia, nem perder chaves no corpo da resposta.
 5. Remova os arquivos antigos que foram substituídos. Atualize o README do projeto se o modo de rodar mudou.
 6. Valide: aplicação, coleção de API e lint de arquitetura.
 7. Imprima o bloco `PHASE 3: REFACTORING COMPLETE`.

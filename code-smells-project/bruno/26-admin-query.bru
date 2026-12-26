@@ -10,10 +10,6 @@ post {
   auth: none
 }
 
-headers {
-  X-Admin-Token: {{adminToken}}
-}
-
 body:json {
   {
     "sql": "SELECT COUNT(*) AS total FROM produtos"

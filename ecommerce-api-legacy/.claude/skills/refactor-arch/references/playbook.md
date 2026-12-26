@@ -129,37 +129,47 @@ const matchesPassword = (raw, stored) => {
 
 Busque o registro só pelo identificador e compare o hash no código. O seed usa a mesma função. Sem senha padrão: se o campo era opcional, gere uma aleatória.
 
-## T-05 Fechar rota perigosa (AP-03, AP-10)
+## T-05 Rota perigosa sem autenticação (AP-03, AP-10)
 
-Só para rotas que executam SQL, código ou comando recebido no corpo, ou que apagam dados em massa. A rota continua existindo; passa a exigir um token configurado. Uma rota administrativa que apenas lê ou altera um registro não entra aqui: mudar o acesso a ela é decisão de quem consome a API.
+Exigir identidade muda o contrato da API e quebra quem já chama a rota. Não crie token, login, 401 nem 403. O finding continua CRITICAL ou HIGH no relatório, com a recomendação de proteger ou remover a rota, e aparece no resumo como não corrigido. Na refatoração, aplique só o que o cliente não percebe: camadas, transação e registro em log.
 
 Antes:
 
 ```python
-app.add_url_rule("/admin/wipe", "wipe", admin.wipe, methods=["POST"])
+@app.route("/admin/wipe", methods=["POST"])
+def wipe():
+    db.execute("DELETE FROM lines")
+    db.execute("DELETE FROM sales")
+    db.commit()
+    return jsonify({"message": "wiped"})
 ```
 
 Depois:
 
 ```python
-# src/middlewares/auth.py
-def require_admin(handler):
-    @wraps(handler)
-    def guarded(*args, **kwargs):
-        token = request.headers.get("X-Admin-Token", "")
-        if not settings.ADMIN_TOKEN or not hmac.compare_digest(token, settings.ADMIN_TOKEN):
-            return jsonify({"error": "forbidden"}), 403
-        return handler(*args, **kwargs)
+# src/models/maintenance_model.py
+class MaintenanceModel:
+    def __init__(self, database):
+        self.database = database
 
-    return guarded
+    def wipe(self):
+        with self.database:  # tudo ou nada
+            self.database.execute("DELETE FROM lines")
+            self.database.execute("DELETE FROM sales")
 
 
-app.add_url_rule("/admin/wipe", "wipe", require_admin(admin.wipe), methods=["POST"])
+# src/controllers/admin_controller.py
+class AdminController:
+    def __init__(self, maintenance):
+        self.maintenance = maintenance
+
+    def wipe(self):
+        self.maintenance.wipe()
+        logger.warning("base apagada por rota sem autenticação ip=%s", request.remote_addr)
+        return jsonify({"message": "wiped"})
 ```
 
-Em Express, o mesmo como middleware: `router.post("/admin/wipe", requireAdmin, admin.wipe)`.
-
-As demais rotas sem autenticação viram finding e recomendação, sem mudança de comportamento.
+Rota que executa SQL ou código recebido continua executando: a execução arbitrária é o próprio contrato, sem correção invisível.
 
 ## T-06 Regra de negócio fora do handler (AP-07, AP-14)
 
@@ -308,7 +318,7 @@ const errorHandler = (error, _req, res, _next) => {
 
 Os `try/except` que só devolviam 500 somem.
 
-## T-11 Tirar dado sensível de resposta e log (AP-06)
+## T-11 Mascarar dado sensível em resposta e log (AP-06)
 
 Antes:
 
@@ -320,11 +330,14 @@ def to_dict(self):
 Depois:
 
 ```python
+REDACTED = "***"
+
+
 def to_dict(self):
-    return {"id": self.id, "email": self.email}
+    return {"id": self.id, "email": self.email, "password": REDACTED}
 ```
 
-Rotas de saúde devolvem só estado e contagens. Logs nunca recebem cartão, senha, token ou chave.
+A chave permanece e só o valor é mascarado: quem consome a resposta continua encontrando o campo. Rotas de saúde mantêm as mesmas chaves, com segredos e caminhos mascarados. Logs nunca recebem cartão, senha, token ou chave.
 
 ## T-12 Trocar API deprecated (AP-17)
 

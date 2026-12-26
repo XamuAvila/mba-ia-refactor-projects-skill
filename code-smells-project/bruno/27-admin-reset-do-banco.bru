@@ -10,10 +10,6 @@ post {
   auth: none
 }
 
-headers {
-  X-Admin-Token: {{adminToken}}
-}
-
 assert {
   res.status: eq 200
   res.body.sucesso: eq true

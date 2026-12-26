@@ -11,6 +11,9 @@ get {
 }
 
 assert {
+  res.body.secret_key: isDefined
+  res.body.db_path: isDefined
+  res.body.debug: isDefined
   res.status: eq 200
   res.body.status: eq ok
   res.body.database: eq connected

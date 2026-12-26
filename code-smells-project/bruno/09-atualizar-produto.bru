@@ -1,0 +1,26 @@
+meta {
+  name: Atualizar produto
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/produtos/{{produtoId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Item Bruno 2",
+    "descricao": "criado pelo teste",
+    "preco": 10.5,
+    "estoque": 3,
+    "categoria": "geral"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.sucesso: eq true
+}

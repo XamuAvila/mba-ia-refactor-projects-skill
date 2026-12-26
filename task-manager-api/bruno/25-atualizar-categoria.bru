@@ -1,0 +1,22 @@
+meta {
+  name: Atualizar categoria
+  type: http
+  seq: 25
+}
+
+put {
+  url: {{baseUrl}}/categories/{{categoryId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Teste 2"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.name: eq Teste 2
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Estatisticas de tasks
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/tasks/stats
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.total: eq 11
+  res.body.done: eq 2
+}

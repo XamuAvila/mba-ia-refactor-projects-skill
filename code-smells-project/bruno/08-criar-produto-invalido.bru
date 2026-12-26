@@ -1,0 +1,25 @@
+meta {
+  name: Criar produto invalido
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/produtos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Item Bruno",
+    "descricao": "criado pelo teste",
+    "preco": -1,
+    "estoque": 3,
+    "categoria": "geral"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Checkout de usuario novo
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/checkout
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usr": "Aluno Teste",
+    "eml": "aluno@example.com",
+    "pwd": "senha-de-teste",
+    "c_id": 2,
+    "card": "4111222233334444"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.msg: eq Sucesso
+  res.body.enrollment_id: isNumber
+}

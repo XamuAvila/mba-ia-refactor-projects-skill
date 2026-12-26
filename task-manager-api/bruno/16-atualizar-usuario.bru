@@ -1,0 +1,22 @@
+meta {
+  name: Atualizar usuario
+  type: http
+  seq: 16
+}
+
+put {
+  url: {{baseUrl}}/users/{{userId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Teste 2"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.name: eq Teste 2
+}

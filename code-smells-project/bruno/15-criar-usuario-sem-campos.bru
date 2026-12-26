@@ -1,0 +1,21 @@
+meta {
+  name: Criar usuario sem campos
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/usuarios
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Teste"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

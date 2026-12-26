@@ -1,0 +1,21 @@
+meta {
+  name: Status de pedido invalido
+  type: http
+  seq: 24
+}
+
+put {
+  url: {{baseUrl}}/pedidos/{{pedidoId}}/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "perdido"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

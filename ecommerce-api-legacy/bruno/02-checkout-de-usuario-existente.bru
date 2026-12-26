@@ -1,0 +1,26 @@
+meta {
+  name: Checkout de usuario existente
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/checkout
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usr": "Leonan",
+    "eml": "leonan@fullcycle.com.br",
+    "pwd": "senha-de-teste",
+    "c_id": 2,
+    "card": "4111222233334444"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.msg: eq Sucesso
+}

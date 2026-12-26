@@ -1,0 +1,16 @@
+meta {
+  name: Listar pedidos do usuario
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/pedidos/usuario/2
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.dados[0].itens[0].produto_nome: eq Mouse Wireless
+}

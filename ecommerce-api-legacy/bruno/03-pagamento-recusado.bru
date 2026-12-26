@@ -1,0 +1,25 @@
+meta {
+  name: Pagamento recusado
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/checkout
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usr": "Aluno Teste",
+    "eml": "aluno@example.com",
+    "pwd": "senha-de-teste",
+    "c_id": 2,
+    "card": "5111222233334444"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

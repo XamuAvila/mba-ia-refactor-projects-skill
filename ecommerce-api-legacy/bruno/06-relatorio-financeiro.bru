@@ -1,0 +1,26 @@
+meta {
+  name: Relatorio financeiro
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/admin/financial-report
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+  res.body.length: eq 2
+}
+
+tests {
+  test("receita por curso", function () {
+    const porCurso = Object.fromEntries(res.getBody().map((c) => [c.course, c]));
+    expect(porCurso["Clean Architecture"].revenue).to.equal(997);
+    expect(porCurso.Docker.revenue).to.equal(994);
+    expect(porCurso.Docker.students).to.have.lengthOf(2);
+  });
+}

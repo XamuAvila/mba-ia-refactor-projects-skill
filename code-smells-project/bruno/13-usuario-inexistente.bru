@@ -1,0 +1,15 @@
+meta {
+  name: Usuario inexistente
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/usuarios/9999
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Admin query
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/admin/query
+  body: json
+  auth: none
+}
+
+headers {
+  X-Admin-Token: {{adminToken}}
+}
+
+body:json {
+  {
+    "sql": "SELECT COUNT(*) AS total FROM produtos"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.dados[0].total: gte 1
+}

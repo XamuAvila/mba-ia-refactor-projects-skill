@@ -1,0 +1,15 @@
+meta {
+  name: Deletar task
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/tasks/{{taskId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

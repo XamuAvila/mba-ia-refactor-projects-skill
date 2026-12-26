@@ -1,0 +1,16 @@
+meta {
+  name: Listar pedidos
+  type: http
+  seq: 21
+}
+
+get {
+  url: {{baseUrl}}/pedidos
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.dados: isArray
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Curso inexistente
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/checkout
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usr": "Aluno Teste",
+    "eml": "aluno@example.com",
+    "pwd": "senha-de-teste",
+    "c_id": 999,
+    "card": "4111222233334444"
+  }
+}
+
+assert {
+  res.status: eq 404
+}

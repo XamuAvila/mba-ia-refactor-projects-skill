@@ -1,0 +1,24 @@
+meta {
+  name: Criar usuario
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/usuarios
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Teste",
+    "email": "teste@example.com",
+    "senha": "senha-de-teste"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.dados.id: isNumber
+}

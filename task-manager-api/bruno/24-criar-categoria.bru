@@ -1,0 +1,27 @@
+meta {
+  name: Criar categoria
+  type: http
+  seq: 24
+}
+
+post {
+  url: {{baseUrl}}/categories
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Teste",
+    "color": "#112233"
+  }
+}
+
+vars:post-response {
+  categoryId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+  res.body.name: eq Teste
+}

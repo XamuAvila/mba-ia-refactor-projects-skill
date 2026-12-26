@@ -1,0 +1,17 @@
+meta {
+  name: Relatorio de vendas
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/relatorios/vendas
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.dados.total_pedidos: gte 1
+  res.body.dados.pedidos_aprovados: gte 1
+}

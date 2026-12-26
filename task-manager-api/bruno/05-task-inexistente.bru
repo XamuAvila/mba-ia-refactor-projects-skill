@@ -1,0 +1,15 @@
+meta {
+  name: Task inexistente
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/tasks/9999
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

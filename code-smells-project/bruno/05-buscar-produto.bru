@@ -1,0 +1,16 @@
+meta {
+  name: Buscar produto
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/produtos/1
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.dados.nome: eq Notebook Gamer
+}

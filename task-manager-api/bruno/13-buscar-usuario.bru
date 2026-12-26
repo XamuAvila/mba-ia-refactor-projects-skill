@@ -1,0 +1,17 @@
+meta {
+  name: Buscar usuario
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/users/1
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.email: eq joao@email.com
+  res.body.tasks: isArray
+}

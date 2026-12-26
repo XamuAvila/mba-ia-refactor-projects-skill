@@ -1,0 +1,18 @@
+meta {
+  name: Relatorio resumo
+  type: http
+  seq: 21
+}
+
+get {
+  url: {{baseUrl}}/reports/summary
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.overview.total_tasks: eq 10
+  res.body.overdue.count: eq 2
+  res.body.user_productivity.length: eq 3
+}

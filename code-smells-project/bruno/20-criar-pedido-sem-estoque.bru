@@ -1,0 +1,27 @@
+meta {
+  name: Criar pedido sem estoque
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/pedidos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usuario_id": 2,
+    "itens": [
+      {
+        "produto_id": 2,
+        "quantidade": 100000
+      }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}

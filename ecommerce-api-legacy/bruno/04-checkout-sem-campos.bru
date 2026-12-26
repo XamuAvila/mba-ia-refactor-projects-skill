@@ -1,0 +1,21 @@
+meta {
+  name: Checkout sem campos
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/checkout
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "usr": "Aluno Teste"
+  }
+}
+
+assert {
+  res.status: eq 400
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Atualizar status do pedido
+  type: http
+  seq: 23
+}
+
+put {
+  url: {{baseUrl}}/pedidos/{{pedidoId}}/status
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "status": "aprovado"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.sucesso: eq true
+}

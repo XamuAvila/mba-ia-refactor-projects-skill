@@ -1,0 +1,24 @@
+meta {
+  name: Login
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "teste@example.com",
+    "password": "senha-de-teste"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.token: isString
+  res.body.user.id: isNumber
+}

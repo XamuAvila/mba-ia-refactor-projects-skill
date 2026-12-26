@@ -1,0 +1,16 @@
+meta {
+  name: Deletar produto
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/produtos/{{produtoId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.sucesso: eq true
+}

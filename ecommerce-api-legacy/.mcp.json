@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "bruno": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@usebruno/mcp@0.1.0",
+        "--collection",
+        "./bruno",
+        "--no-auto-discovery"
+      ]
+    }
+  }
+}

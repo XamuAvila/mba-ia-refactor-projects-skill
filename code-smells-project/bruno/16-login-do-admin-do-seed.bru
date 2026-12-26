@@ -1,0 +1,23 @@
+meta {
+  name: Login do admin do seed
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "admin@loja.com",
+    "senha": "admin123"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.dados.tipo: eq admin
+}

@@ -1,0 +1,22 @@
+meta {
+  name: Login com senha errada
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "admin@loja.com",
+    "senha": "errada"
+  }
+}
+
+assert {
+  res.status: eq 401
+}

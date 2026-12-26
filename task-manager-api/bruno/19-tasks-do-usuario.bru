@@ -1,0 +1,17 @@
+meta {
+  name: Tasks do usuario
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/users/1/tasks
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+  res.body[0].overdue: isBoolean
+}

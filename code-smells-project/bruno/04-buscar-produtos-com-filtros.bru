@@ -1,0 +1,17 @@
+meta {
+  name: Buscar produtos com filtros
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/produtos/busca?q=Mouse&categoria=informatica&preco_min=10&preco_max=500
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.total: gte 1
+  res.body.dados[0].nome: eq Mouse Wireless
+}

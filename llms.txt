@@ -1,0 +1,22 @@
+# Skill refactor-arch
+
+> Skill que analisa, audita e refatora projetos backend para MVC, aplicada a três projetos legados (Python/Flask e Node/Express).
+
+## Documentação
+
+- [README](README.md): análise manual dos três projetos e, ao fim, construção da skill, resultados e como executar.
+
+## Skill
+
+- [SKILL.md](code-smells-project/.claude/skills/refactor-arch/SKILL.md): as três fases. Cópia idêntica nos outros dois projetos.
+- [Análise de projeto](code-smells-project/.claude/skills/refactor-arch/references/project-analysis.md): detecção de stack, banco e endpoints.
+- [Catálogo de anti-patterns](code-smells-project/.claude/skills/refactor-arch/references/anti-patterns.md): sinais, severidades e APIs deprecated.
+- [Template do relatório](code-smells-project/.claude/skills/refactor-arch/references/report-template.md): formato da Fase 2.
+- [Guidelines MVC](code-smells-project/.claude/skills/refactor-arch/references/mvc-guidelines.md): camadas, dependências e contrato da API.
+- [Playbook](code-smells-project/.claude/skills/refactor-arch/references/playbook.md): transformações com antes e depois.
+- [Validação](code-smells-project/.claude/skills/refactor-arch/references/validation.md): boot, coleção Bruno e lint de arquitetura.
+
+## Decisões
+
+- [ADR-001](docs/adrs/ADR-001-estrutura-de-pastas.md): estrutura de pastas do MVC.
+- [ADR-002](docs/adrs/ADR-002-verificacoes-deterministicas.md): verificações determinísticas.

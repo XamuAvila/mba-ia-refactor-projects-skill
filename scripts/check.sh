@@ -92,6 +92,7 @@ skill_identical() {
 
 catalog_ok() {
   local f="$ROOT/${PROJECTS[0]}/$SKILL/references/anti-patterns.md" n s
+  test -f "$f" || return 1
   n=$(grep -cE '^## AP-[0-9]+ \[(CRITICAL|HIGH|MEDIUM|LOW)\]' "$f")
   [ "$n" -ge 8 ] || { echo "só $n anti-patterns"; return 1; }
   for s in CRITICAL HIGH MEDIUM LOW; do grep -qE "^## AP-[0-9]+ \[$s\]" "$f" || { echo "sem $s"; return 1; }; done
@@ -100,11 +101,13 @@ catalog_ok() {
 
 playbook_ok() {
   local f="$ROOT/${PROJECTS[0]}/$SKILL/references/playbook.md"
+  test -f "$f" || return 1
   awk '/^## T-[0-9]+/ { n++ } /^Antes/ { a[n] = 1 } /^Depois/ { d[n] = 1 }
        END { if (n < 8) exit 1; for (i = 1; i <= n; i++) if (!a[i] || !d[i]) { print "T-" i " sem antes/depois"; exit 1 } }' "$f"
 }
 
 skill_agnostic() {
+  test -d "$ROOT/${PROJECTS[0]}/$SKILL" || return 1
   ! grep -rniE 'produto|pedido|usuario|checkout|course|enrollment|task|AppManager|loja\.db' "$ROOT/${PROJECTS[0]}/$SKILL"
 }
 

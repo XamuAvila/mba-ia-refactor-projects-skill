@@ -131,7 +131,7 @@ Busque o registro só pelo identificador e compare o hash no código. O seed usa
 
 ## T-05 Fechar rota perigosa (AP-03, AP-10)
 
-Só para rotas que executam SQL, código ou comando recebido, que apagam dados em massa, ou que ficam sob um prefixo administrativo e expõem dados de terceiros. A rota continua existindo; passa a exigir um token configurado.
+Só para rotas que executam SQL, código ou comando recebido no corpo, ou que apagam dados em massa. A rota continua existindo; passa a exigir um token configurado. Uma rota administrativa que apenas lê ou altera um registro não entra aqui: mudar o acesso a ela é decisão de quem consome a API.
 
 Antes:
 

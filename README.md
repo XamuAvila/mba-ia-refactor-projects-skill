@@ -57,7 +57,7 @@ Feita lendo o código original, antes de escrever a skill. Os números de linha 
 | HIGH | Modo debug ligado com `host='0.0.0.0'` | `app.py:34` | Execução de código pelo depurador. |
 | MEDIUM | Queries N+1 | `routes/task_routes.py:41-57`, `routes/report_routes.py:53-68,159-165`, `routes/user_routes.py:22` | Uma consulta por linha listada. |
 | MEDIUM | APIs obsoletas: `datetime.utcnow()` e `Query.get()` | `models/task.py:15-16,52`, `routes/task_routes.py:31,42,51,67`, `routes/report_routes.py:35,105` | `utcnow` está deprecated desde o Python 3.12 e `Query.get` é legado no SQLAlchemy 2. |
-| MEDIUM | Cálculo de atraso repetido, ignorando `Task.is_overdue` | `routes/task_routes.py:30-39,71-80`, `routes/user_routes.py:171-180`, `routes/report_routes.py:33-37,132-135` | Cinco cópias de uma regra que já existe no model. |
+| MEDIUM | Cálculo de atraso repetido, ignorando `Task.is_overdue` | `routes/task_routes.py:30-39,71-80,283-287`, `routes/user_routes.py:171-180`, `routes/report_routes.py:33-37,132-135` | Seis cópias de uma regra que já existe no model. |
 | MEDIUM | `except:` sem tipo e validação que quebra | `routes/task_routes.py:62,113,182,261`, `routes/report_routes.py:186,196-197` | Prioridade enviada como texto vira erro 500. |
 | LOW | Imports sem uso | `app.py:7`, `routes/task_routes.py:7`, `routes/user_routes.py:6`, `utils/helpers.py:3-7` | Ruído que esconde dependências reais. |
 | LOW | Números mágicos com constantes já definidas e ignoradas | `routes/task_routes.py:96-113`, `utils/helpers.py:110-116` | Os limites existem em dois lugares. |
@@ -83,11 +83,11 @@ As decisões estão em [ADR-001](docs/adrs/ADR-001-estrutura-de-pastas.md) (past
 
 ### Anti-patterns do catálogo
 
-Entraram os problemas achados na análise manual, escritos como sinais genéricos: 6 CRITICAL (injeção, segredo no código, execução arbitrária, God Class, senha mal armazenada, dado sensível exposto), 6 HIGH (regra na rota, estado global, escrita sem transação, autenticação ausente, debug ligado, entrada que derruba o processo), 5 MEDIUM (N+1, duplicação, validação, erros sem tratamento central, API deprecated) e 4 LOW (números mágicos, nomes, código morto, `print` como log). Cada um aponta para a transformação do playbook que o corrige.
+Entraram os problemas achados na análise manual, escritos como sinais genéricos: 6 CRITICAL (injeção, segredo no código, execução arbitrária, God Class, senha mal armazenada, dado sensível exposto), 6 HIGH (regra na rota, estado global, escrita sem transação, autenticação ausente, debug ligado, entrada que derruba o processo), 5 MEDIUM (N+1, duplicação, validação, erros sem tratamento central, API deprecated) e 4 LOW (números mágicos, nomes, código morto, `print` como log). Cada um aponta para a transformação do playbook que o corrige, menos código morto, que só precisa ser removido.
 
 ### Como ela continua agnóstica
 
-- Nenhum arquivo da skill cita nome de arquivo, rota ou domínio dos projetos. `scripts/check.sh estrutura` falha se isso acontecer.
+- Nenhum arquivo da skill cita nome de arquivo, rota ou domínio dos projetos. `scripts/check.sh estrutura` procura os principais termos de cada domínio e falha se achar algum.
 - Os sinais descrevem o comportamento ("SQL montado com texto da requisição"), e os exemplos cobrem Python e JavaScript.
 - A estrutura alvo é a mesma nas duas linguagens. Só mudam a convenção de nomes e a ferramenta de lint.
 - A cópia nos três projetos é idêntica, conferida com `diff -r`.
@@ -112,19 +112,19 @@ As correções dos itens 2 a 4 vieram depois das execuções. A skill não foi e
 | `ecommerce-api-legacy` | 4 | 6 | 4 | 4 | 18 | [audit-project-2.md](reports/audit-project-2.md) |
 | `task-manager-api` | 4 | 3 | 9 | 4 | 20 | [audit-project-3.md](reports/audit-project-3.md) |
 
-As auditorias rodaram sem acesso à análise manual acima. Elas acharam os 14 problemas dela no projeto 1, os 15 no projeto 2 e 13 dos 14 no projeto 3. O que faltou foi um LOW: booleanos escritos com `if/else`.
+Cada execução rodou num agente separado, com contexto limpo e instruído a não ler a análise manual acima. Cada uma parou na pergunta da Fase 2 e seguiu com o `y` depois de uma conferência por amostragem das linhas citadas. As auditorias acharam os 14 problemas dela no projeto 1, os 15 no projeto 2 e 13 dos 14 no projeto 3. O que faltou foi um LOW: booleanos escritos com `if/else`.
 
 ### Antes e depois
 
 | Projeto | Antes | Depois |
 | --- | --- | --- |
-| `code-smells-project` | `app.py`, `controllers.py`, `models.py` e `database.py` na raiz, com SQL nas três primeiras | `app.py` de entrada e `src/` com `config`, `models`, `controllers`, `views`, `middlewares`, `services` |
+| `code-smells-project` | `app.py`, `controllers.py`, `models.py` e `database.py` na raiz, com SQL nos quatro arquivos | `app.py` de entrada e `src/` com `config`, `models`, `controllers`, `views`, `middlewares`, `services` |
 | `ecommerce-api-legacy` | uma classe, `AppManager.js`, com banco, rotas, pagamento e relatório | `src/` com as mesmas camadas; o pagamento foi para `services/payment-gateway.js` |
 | `task-manager-api` | `models/`, `routes/`, `services/` e `utils/`, com a regra de negócio nas rotas e sem controllers | `src/` com as mesmas camadas; o código morto de `services/` e `utils/` saiu |
 
 | Projeto | Coleção Bruno antes | Coleção Bruno depois | Findings corrigidos |
 | --- | --- | --- | --- |
-| `code-smells-project` | 27/27 requests, 57/57 asserções | 27/27, 57/57 | 13 de 19; 4 em parte |
+| `code-smells-project` | 27/27 requests, 57/57 asserções | 27/27, 57/57 | 12 de 19; 5 em parte |
 | `ecommerce-api-legacy` | 7/7 requests, 12/12 asserções | 7/7, 12/12 | 16 de 18; 1 em parte |
 | `task-manager-api` | 26/26 requests, 64/64 asserções | 26/26, 64/64 | 18 de 20; 1 em parte |
 
@@ -136,12 +136,41 @@ Nenhuma asserção mudou entre o antes e o depois.
 | --- | --- | --- |
 | AP-10, autenticação ausente | 1, 2 e 3 | exigir login muda o contrato |
 | AP-03, rotas `/admin/*` abertas | 1 | mesmo motivo; agora cada uso fica registrado no log |
-| AP-15, validação (em parte) | 1, 2 e 3 | só foi recusado o que causava erro 500 ou derrubava o processo. No projeto 1, um pedido com quantidade negativa ainda é aceito |
-| AP-05, senhas do seed no fonte (em parte) | 1 | são gravadas com hash, mas os valores de exemplo seguem no código para o login de teste |
+| AP-15, validação (em parte) | 1, 2 e 3 | a regra foi recusar só o que causava erro 500 ou derrubava o processo; as exceções estão na lista abaixo. No projeto 1, um pedido com quantidade negativa ainda é aceito |
+| AP-13, consultas repetidas (em parte) | 1 | as listagens usam uma consulta só, mas criar um pedido ainda consulta cada produto |
+| AP-05, senhas do seed no fonte (em parte) | 1 | são gravadas com hash, mas os valores de exemplo seguem no código para o login de teste. O `seed.py` do projeto 3 também tem senhas de exemplo, que a auditoria não apontou |
 | AP-07, estoque de pedido cancelado (em parte) | 1 | a regra saiu do controller, mas devolver o estoque seria funcionalidade nova |
 | AP-09, itens de produto excluído (em parte) | 1 | apagar os itens perderia o histórico do pedido |
 
 Os segredos saíram do código, mas continuam no histórico do repositório base.
+
+### O que mudou nas respostas
+
+As rotas, os métodos e as chaves dos corpos são os mesmos, e nenhuma rota passou a exigir autenticação. Mudou isto:
+
+**Nos três projetos**
+
+- Entrada inválida que dava erro 500 ou derrubava o processo agora dá 400.
+- Erro inesperado devolve uma mensagem genérica, sem o texto da exceção nem stack trace.
+- O endereço padrão é `127.0.0.1` e o debug fica desligado. Para aceitar conexões de fora, use `HOST=0.0.0.0`.
+
+**Projeto 1**
+
+- `senha` sai como `***` em `/usuarios`. Em `/health`, `secret_key` e `db_path` também, e `debug` mostra o valor real.
+- Login por injeção de SQL dá 401 (antes 200). Busca e cadastro com apóstrofo funcionam.
+- Pedido que repete um produto além do estoque dá 400 (antes 201, com estoque negativo).
+- Número inteiro acima de 64 bits dá 400 (em `preco` e `estoque`, antes 201).
+
+**Projeto 2**
+
+- Cartão recusado não cria mais o usuário.
+- `pwd` enviado como objeto dá 400, inclusive no formato `{"type":"Buffer",...}`, que antes era aceito.
+- O relatório sai em ordem fixa, e a matrícula de um usuário apagado aparece sempre como `Unknown`. Antes, um usuário novo podia herdar o id.
+
+**Projeto 3**
+
+- `password` sai como `***`.
+- Senhas gravadas em MD5 deixam de valer: rode o `seed.py` de novo.
 
 ### Checklist de validação
 
@@ -207,15 +236,17 @@ Projeto 3:
 ### Pré-requisitos
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) instalado e autenticado
-- Python 3.10 ou mais novo e [uv](https://docs.astral.sh/uv/)
-- Node.js 20 ou mais novo e o Bruno CLI (`npm install -g @usebruno/cli`)
+- Python 3.11 ou mais novo e [uv](https://docs.astral.sh/uv/)
+- Node.js 22.18 ou mais novo e o Bruno CLI (`npm install -g @usebruno/cli`)
+- Linux ou WSL para o `scripts/check.sh`, que usa `ss` e `setsid`
 
 ### Executar a skill
 
-Os três projetos deste repositório já estão refatorados. Para ver a skill agir sobre o código original, use o commit em que ela existe e a refatoração ainda não:
+Os três projetos deste repositório já estão refatorados. Para ver a skill agir sobre o código original, volte ao commit anterior à refatoração e traga a versão atual da skill:
 
 ```bash
 git switch --detach 507c061
+git checkout main -- code-smells-project/.claude ecommerce-api-legacy/.claude task-manager-api/.claude
 
 cd code-smells-project
 claude "/refactor-arch"
@@ -227,7 +258,7 @@ cd ../task-manager-api
 claude "/refactor-arch"
 ```
 
-A skill imprime a análise e o relatório e para em `Proceed with refactoring (Phase 3)? [y/n]`. Leia o relatório e responda `y` para refatorar ou `n` para encerrar sem mudanças. Para voltar ao resultado final: `git stash -u && git switch main`.
+A skill imprime a análise e o relatório e para em `Proceed with refactoring (Phase 3)? [y/n]`. Leia o relatório e responda `y` para refatorar ou `n` para encerrar sem mudanças. O relatório é salvo em `reports/audit-<pasta>.md`; para usar os nomes deste repositório, responda `y, salve em reports/audit-project-1.md` (2 e 3 nos outros). Para voltar ao resultado final: `git stash -u && git switch main`.
 
 A ordem sugerida é a dos comandos acima: do monólito mais simples, passando pela outra stack, até o projeto que já tem camadas.
 

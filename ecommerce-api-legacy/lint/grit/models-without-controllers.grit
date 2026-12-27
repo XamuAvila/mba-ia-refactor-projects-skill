@@ -1,0 +1,10 @@
+language js
+
+or {
+  `require($source)`,
+  JsImport() as $source
+} where {
+  $filename <: r".*/models/.*",
+  $source <: r".*(?:controllers|views).*",
+  register_diagnostic(span = $source, message = "models não importam controllers nem views", severity = "error")
+}

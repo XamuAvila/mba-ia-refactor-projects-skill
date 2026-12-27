@@ -1,0 +1,10 @@
+language js
+
+or {
+  `require($source)`,
+  JsImport() as $source
+} where {
+  $filename <: r".*/views/.*",
+  $source <: r".*models.*",
+  register_diagnostic(span = $source, message = "views/routes não importam models", severity = "error")
+}

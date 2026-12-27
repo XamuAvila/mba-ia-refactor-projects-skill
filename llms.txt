@@ -4,7 +4,7 @@
 
 ## Documentação
 
-- [README](README.md): análise manual dos três projetos e, ao fim, construção da skill, resultados e como executar.
+- [README](README.md): análise manual, construção da skill, resultados e como executar.
 
 ## Skill
 
@@ -15,6 +15,12 @@
 - [Guidelines MVC](code-smells-project/.claude/skills/refactor-arch/references/mvc-guidelines.md): camadas, dependências e contrato da API.
 - [Playbook](code-smells-project/.claude/skills/refactor-arch/references/playbook.md): transformações com antes e depois.
 - [Validação](code-smells-project/.claude/skills/refactor-arch/references/validation.md): boot, coleção Bruno e lint de arquitetura.
+
+## Relatórios de auditoria
+
+- [Projeto 1](reports/audit-project-1.md): `code-smells-project`, 19 findings.
+- [Projeto 2](reports/audit-project-2.md): `ecommerce-api-legacy`, 18 findings.
+- [Projeto 3](reports/audit-project-3.md): `task-manager-api`, 20 findings.
 
 ## Decisões
 

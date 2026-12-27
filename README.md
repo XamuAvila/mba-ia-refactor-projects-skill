@@ -63,3 +63,180 @@ Feita lendo o código original, antes de escrever a skill. Os números de linha 
 | LOW | Números mágicos com constantes já definidas e ignoradas | `routes/task_routes.py:96-113`, `utils/helpers.py:110-116` | Os limites existem em dois lugares. |
 | LOW | `print` como log | `routes/task_routes.py:149,153,219`, `services/notification_service.py:21` | Sem nível, sem filtro. |
 | LOW | Booleanos escritos com `if/else` | `models/task.py:38-60`, `models/user.py:34-38` | Vinte linhas para o que cabe em quatro. |
+
+## Construção da Skill
+
+### Estrutura
+
+O `SKILL.md` só diz o que fazer em cada fase e quando parar. O conhecimento fica em `references/`, e cada arquivo é lido na fase que o usa:
+
+| Arquivo | Fase | Conteúdo |
+| --- | --- | --- |
+| `project-analysis.md` | 1 | como detectar linguagem, framework, banco, domínio, arquitetura e endpoints |
+| `anti-patterns.md` | 2 | 21 anti-patterns com sinais de detecção e severidade |
+| `report-template.md` | 2 | formato fixo do relatório e a pergunta final |
+| `mvc-guidelines.md` | 3 | camadas, dependências permitidas e contrato da API |
+| `playbook.md` | 3 | 14 transformações com código antes e depois |
+| `validation.md` | 3 | linha de base, coleção de API e lint de arquitetura |
+
+As decisões estão em [ADR-001](docs/adrs/ADR-001-estrutura-de-pastas.md) (pastas) e [ADR-002](docs/adrs/ADR-002-verificacoes-deterministicas.md) (verificações).
+
+### Anti-patterns do catálogo
+
+Entraram os problemas achados na análise manual, escritos como sinais genéricos: 6 CRITICAL (injeção, segredo no código, execução arbitrária, God Class, senha mal armazenada, dado sensível exposto), 6 HIGH (regra na rota, estado global, escrita sem transação, autenticação ausente, debug ligado, entrada que derruba o processo), 5 MEDIUM (N+1, duplicação, validação, erros sem tratamento central, API deprecated) e 4 LOW (números mágicos, nomes, código morto, `print` como log). Cada um aponta para a transformação do playbook que o corrige.
+
+### Como ela continua agnóstica
+
+- Nenhum arquivo da skill cita nome de arquivo, rota ou domínio dos projetos. `scripts/check.sh estrutura` falha se isso acontecer.
+- Os sinais descrevem o comportamento ("SQL montado com texto da requisição"), e os exemplos cobrem Python e JavaScript.
+- A estrutura alvo é a mesma nas duas linguagens. Só mudam a convenção de nomes e a ferramenta de lint.
+- A cópia nos três projetos é idêntica, conferida com `diff -r`.
+
+### Desafios encontrados
+
+- **Autenticação contra contrato.** O primeiro desenho punha um token nas rotas administrativas. Isso quebraria "os endpoints originais continuam respondendo". A falta de autenticação virou finding com recomendação, e a Fase 3 não a implementa.
+- **Regras da skill que se contradiziam.** O playbook mandava recusar entradas inválidas e a guideline mandava preservar as respostas. Nas execuções, isso deixou findings corrigidos só em parte. A guideline agora diz quem vence (o contrato) e como registrar o que ficou de fora.
+- **Lint que reescreveria a própria skill.** O `biome.json` da referência usava `"includes": ["src/**"]`, mas o preset já inclui tudo e as listas se somam. O problema apareceu no projeto 2, num check sem escrita. A referência passou a usar exclusões.
+- **Camada sem fiscal no Node.** O contrato do Python impedia middlewares de importar models; o do Node, não. Entrou um terceiro plugin GritQL, aplicado também ao projeto 2.
+- **GritQL e grupos de captura.** Um grupo de captura no regex derruba o plugin; foi preciso usar `(?:...)`.
+
+As correções dos itens 2 a 4 vieram depois das execuções. A skill não foi executada de novo por inteiro com elas; o que mudou no lint foi testado no projeto 2.
+
+## Resultados
+
+### Auditoria
+
+| Projeto | CRITICAL | HIGH | MEDIUM | LOW | Total | Relatório |
+| --- | --- | --- | --- | --- | --- | --- |
+| `code-smells-project` | 6 | 5 | 4 | 4 | 19 | [audit-project-1.md](reports/audit-project-1.md) |
+| `ecommerce-api-legacy` | 4 | 6 | 4 | 4 | 18 | [audit-project-2.md](reports/audit-project-2.md) |
+| `task-manager-api` | 4 | 3 | 9 | 4 | 20 | [audit-project-3.md](reports/audit-project-3.md) |
+
+As auditorias rodaram sem acesso à análise manual acima. Elas acharam os 14 problemas dela no projeto 1, os 15 no projeto 2 e 13 dos 14 no projeto 3. O que faltou foi um LOW: booleanos escritos com `if/else`.
+
+### Antes e depois
+
+| Projeto | Antes | Depois |
+| --- | --- | --- |
+| `code-smells-project` | `app.py`, `controllers.py`, `models.py` e `database.py` na raiz, com SQL nas três primeiras | `app.py` de entrada e `src/` com `config`, `models`, `controllers`, `views`, `middlewares`, `services` |
+| `ecommerce-api-legacy` | uma classe, `AppManager.js`, com banco, rotas, pagamento e relatório | `src/` com as mesmas camadas; o pagamento foi para `services/payment-gateway.js` |
+| `task-manager-api` | `models/`, `routes/`, `services/` e `utils/`, com a regra de negócio nas rotas e sem controllers | `src/` com as mesmas camadas; o código morto de `services/` e `utils/` saiu |
+
+| Projeto | Coleção Bruno antes | Coleção Bruno depois | Findings corrigidos |
+| --- | --- | --- | --- |
+| `code-smells-project` | 27/27 requests, 57/57 asserções | 27/27, 57/57 | 13 de 19; 4 em parte |
+| `ecommerce-api-legacy` | 7/7 requests, 12/12 asserções | 7/7, 12/12 | 16 de 18; 1 em parte |
+| `task-manager-api` | 26/26 requests, 64/64 asserções | 26/26, 64/64 | 18 de 20; 1 em parte |
+
+Nenhuma asserção mudou entre o antes e o depois.
+
+### O que não foi corrigido
+
+| Finding | Projetos | Motivo |
+| --- | --- | --- |
+| AP-10, autenticação ausente | 1, 2 e 3 | exigir login muda o contrato |
+| AP-03, rotas `/admin/*` abertas | 1 | mesmo motivo; agora cada uso fica registrado no log |
+| AP-15, validação (em parte) | 1, 2 e 3 | só foi recusado o que causava erro 500 ou derrubava o processo. No projeto 1, um pedido com quantidade negativa ainda é aceito |
+| AP-05, senhas do seed no fonte (em parte) | 1 | são gravadas com hash, mas os valores de exemplo seguem no código para o login de teste |
+| AP-07, estoque de pedido cancelado (em parte) | 1 | a regra saiu do controller, mas devolver o estoque seria funcionalidade nova |
+| AP-09, itens de produto excluído (em parte) | 1 | apagar os itens perderia o histórico do pedido |
+
+Os segredos saíram do código, mas continuam no histórico do repositório base.
+
+### Checklist de validação
+
+| Item | Projeto 1 | Projeto 2 | Projeto 3 |
+| --- | --- | --- | --- |
+| **Fase 1** Linguagem detectada | ✓ Python | ✓ JavaScript | ✓ Python |
+| Framework detectado | ✓ Flask 3.1.1 | ✓ Express 4.22.1 | ✓ Flask 3.0.0 |
+| Domínio descrito | ✓ e-commerce | ✓ LMS com checkout | ✓ gerenciador de tarefas |
+| Número de arquivos condiz | ✓ 4 | ✓ 3 | ✓ 15 |
+| **Fase 2** Relatório segue o template | ✓ | ✓ | ✓ |
+| Finding com arquivo e linhas | ✓ | ✓ | ✓ |
+| Ordem CRITICAL → LOW | ✓ | ✓ | ✓ |
+| Mínimo de 5 findings | ✓ 19 | ✓ 18 | ✓ 20 |
+| APIs deprecated | ✓ nenhuma encontrada | ✓ nenhuma encontrada | ✓ `datetime.utcnow`, `Query.get` |
+| Pausa antes da Fase 3 | ✓ | ✓ | ✓ |
+| **Fase 3** Estrutura MVC | ✓ | ✓ | ✓ |
+| Configuração em módulo próprio | ✓ | ✓ | ✓ |
+| Models abstraem os dados | ✓ | ✓ | ✓ |
+| Views/Routes separadas | ✓ | ✓ | ✓ |
+| Controllers concentram o fluxo | ✓ | ✓ | ✓ |
+| Error handling centralizado | ✓ | ✓ | ✓ |
+| Entry point claro | ✓ `app.py` | ✓ `src/app.js` | ✓ `app.py` |
+| Aplicação inicia sem erros | ✓ | ✓ | ✓ |
+| Endpoints originais respondem | ✓ 19 rotas | ✓ 3 rotas | ✓ 22 rotas |
+
+### Aplicações rodando depois da refatoração
+
+Projeto 1:
+
+```
+2026-12-27 16:05:12,609 WARNING src.config.settings SECRET_KEY ausente: usando chave aleatória válida só para este processo
+2026-12-27 16:05:13,137 INFO src.app banco pronto em loja.db
+2026-12-27 16:05:13,141 INFO __main__ servidor iniciado em http://127.0.0.1:5000
+2026-12-27 16:05:13,229 INFO werkzeug 127.0.0.1 - - [27/Dec/2026 16:05:13] "GET / HTTP/1.1" 200 -
+```
+
+Projeto 2:
+
+```
+2026-12-27T16:05:31.996Z WARN PAYMENT_GATEWAY_KEY ausente: aprovação simulada
+2026-12-27T16:05:32.006Z INFO Frankenstein LMS rodando na porta 3000... (host 127.0.0.1)
+2026-12-27T16:05:35.743Z INFO pagamento aprovado cartao=****4444
+2026-12-27T16:05:35.939Z INFO pagamento recusado cartao=****4444
+```
+
+Projeto 3:
+
+```
+2026-12-27 16:06:03,594 WARNING src.config.settings: SECRET_KEY ausente: usando uma chave aleatória, válida só para este processo
+ * Running on http://127.0.0.1:5000
+2026-12-27 16:06:05,866 INFO werkzeug: 127.0.0.1 - - [27/Dec/2026 16:06:05] "GET /health HTTP/1.1" 200 -
+2026-12-27 16:06:06,035 INFO src.controllers.task_controller: task criada id=11
+```
+
+### Como a skill se comportou em cada stack
+
+- **Flask monolítico:** a injeção de SQL foi o ponto que mais mudou respostas. Três logins por injeção que entravam como administrador agora recebem 401.
+- **Express:** o risco era outro. Um cartão enviado como número derrubava o processo, e agora recebe 400. O checkout com callbacks aninhados virou uma transação, e cartão recusado não cria mais usuário.
+- **Flask com camadas:** a refatoração foi incremental. Os models foram aproveitados, e o ganho veio de criar controllers e trocar laços de consultas: `GET /tasks` passou de 17 consultas SQL para 3.
+
+## Como Executar
+
+### Pré-requisitos
+
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) instalado e autenticado
+- Python 3.10 ou mais novo e [uv](https://docs.astral.sh/uv/)
+- Node.js 20 ou mais novo e o Bruno CLI (`npm install -g @usebruno/cli`)
+
+### Executar a skill
+
+Os três projetos deste repositório já estão refatorados. Para ver a skill agir sobre o código original, use o commit em que ela existe e a refatoração ainda não:
+
+```bash
+git switch --detach 507c061
+
+cd code-smells-project
+claude "/refactor-arch"
+
+cd ../ecommerce-api-legacy
+claude "/refactor-arch"
+
+cd ../task-manager-api
+claude "/refactor-arch"
+```
+
+A skill imprime a análise e o relatório e para em `Proceed with refactoring (Phase 3)? [y/n]`. Leia o relatório e responda `y` para refatorar ou `n` para encerrar sem mudanças. Para voltar ao resultado final: `git stash -u && git switch main`.
+
+A ordem sugerida é a dos comandos acima: do monólito mais simples, passando pela outra stack, até o projeto que já tem camadas.
+
+### Validar a refatoração
+
+```bash
+scripts/check.sh                          # tudo: estrutura, aplicação + coleção Bruno e lint
+scripts/check.sh api code-smells-project  # só um projeto
+scripts/check.sh lint                     # só o lint de arquitetura
+```
+
+O script instala as dependências de cada projeto, sobe a aplicação num banco limpo, roda a coleção e encerra o processo. As portas 5000 e 3000 precisam estar livres.

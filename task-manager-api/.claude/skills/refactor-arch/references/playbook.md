@@ -257,7 +257,7 @@ with db:  # commit no sucesso, rollback em exceção
             raise OutOfStock(line["item_id"])
 ```
 
-Valide o que pode recusar a operação antes de criar qualquer registro. Ao excluir o pai, apague ou bloqueie os filhos dentro da mesma transação. Em Node com `sqlite3`, faça um helper `transaction(work)` com `BEGIN`, `COMMIT` e `ROLLBACK`; como a conexão é única, serialize as transações numa fila de promises.
+Valide o que pode recusar a operação antes de criar qualquer registro. Ao excluir o pai, trate os filhos dentro da mesma transação: apague, ou anule a referência se eles forem histórico. Bloquear a exclusão muda o status, então só recomende. Em Node com `sqlite3`, faça um helper `transaction(work)` com `BEGIN`, `COMMIT` e `ROLLBACK`; como a conexão é única, serialize as transações numa fila de promises.
 
 ## T-09 Eliminar N+1 (AP-13)
 
@@ -384,7 +384,7 @@ const readCode = (body) => {
 };
 ```
 
-Confira presença, tipo e faixa antes de usar. Uma função de validação por entidade, usada por criação e atualização. Constantes com nome, no model dono da regra.
+Confira presença e tipo antes de usar; faixa, só onde o código original já recusava ou quebrava (veja "Contrato da API" nas guidelines). Uma função de validação por entidade, usada por criação e atualização. Constantes com nome, no model dono da regra.
 
 ## T-14 Log estruturado (AP-21)
 

@@ -54,6 +54,11 @@ Mesmo método, caminho, status, chaves do corpo e mensagens de sucesso e de erro
 1. Valor sensível (senha, hash, segredo) é mascarado; a chave continua no corpo.
 2. Erro inesperado devolve mensagem genérica em vez do texto da exceção.
 3. Entrada inválida que causava 500 ou derrubava o processo passa a devolver 400.
+4. Corrigir uma falha de segurança ou de integridade muda a resposta de quem a explorava: injeção que autenticava passa a 401, escrita que deixava saldo negativo passa a ser recusada.
+
+Na dúvida, o contrato vence: uma entrada válida para o código original que só parece errada (valor negativo, formato frouxo, registro inexistente que devolvia sucesso) continua aceita. O finding fica como parcial no resumo, com o motivo e a mudança recomendada.
+
+`HOST` e `DEBUG` com padrão seguro não mudam o contrato, mas mudam a operação: avise no resumo e no README do projeto.
 
 ## Projetos que já têm camadas
 

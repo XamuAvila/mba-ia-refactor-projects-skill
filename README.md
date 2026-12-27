@@ -146,11 +146,11 @@ Os segredos saíram do código, mas continuam no histórico do repositório base
 
 ### O que mudou nas respostas
 
-As rotas, os métodos e as chaves dos corpos são os mesmos, e nenhuma rota passou a exigir autenticação. Mudou isto:
+As rotas, os métodos e as chaves dos corpos são os mesmos, com uma exceção no projeto 1, e nenhuma rota passou a exigir autenticação. Mudou isto:
 
 **Nos três projetos**
 
-- Entrada inválida que dava erro 500 ou derrubava o processo agora dá 400.
+- Entrada inválida que dava erro 500 ou derrubava o processo agora dá 400. SQL inválido em `/admin/query`, no projeto 1, continua 500.
 - Erro inesperado devolve uma mensagem genérica, sem o texto da exceção nem stack trace.
 - O endereço padrão é `127.0.0.1` e o debug fica desligado. Para aceitar conexões de fora, use `HOST=0.0.0.0`.
 
@@ -158,13 +158,15 @@ As rotas, os métodos e as chaves dos corpos são os mesmos, e nenhuma rota pass
 
 - `senha` sai como `***` em `/usuarios`. Em `/health`, `secret_key` e `db_path` também, e `debug` mostra o valor real.
 - Login por injeção de SQL dá 401 (antes 200). Busca e cadastro com apóstrofo funcionam.
+- Pedido com SQL no `produto_id` dá 400 (antes 201).
 - Pedido que repete um produto além do estoque dá 400 (antes 201, com estoque negativo).
+- Em `POST /pedidos`, o 400 de dados inválidos traz só `erro`. Com produto inexistente, a resposta original trazia também `sucesso`, que se perde se a quantidade vier como texto ou acima de 64 bits.
 - Número inteiro acima de 64 bits dá 400 (em `preco` e `estoque`, antes 201).
 
 **Projeto 2**
 
 - Cartão recusado não cria mais o usuário.
-- `pwd` enviado como objeto dá 400, inclusive no formato `{"type":"Buffer",...}`, que antes era aceito.
+- Para um e-mail novo, `pwd` enviado como objeto dá 400, inclusive no formato `{"type":"Buffer",...}`, que antes era aceito.
 - O relatório sai em ordem fixa, e a matrícula de um usuário apagado aparece sempre como `Unknown`. Antes, um usuário novo podia herdar o id.
 
 **Projeto 3**

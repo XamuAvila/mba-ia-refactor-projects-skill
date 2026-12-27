@@ -6,6 +6,7 @@
   },
   "plugins": [
     "./lint/grit/views-without-models.grit",
-    "./lint/grit/models-without-controllers.grit"
+    "./lint/grit/models-without-controllers.grit",
+    "./lint/grit/middlewares-without-layers.grit"
   ]
 }

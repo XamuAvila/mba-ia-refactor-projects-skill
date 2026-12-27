@@ -1,0 +1,10 @@
+language js
+
+or {
+  `require($source)`,
+  JsImport() as $source
+} where {
+  $filename <: r".*/middlewares/.*",
+  $source <: r".*(?:models|controllers|views).*",
+  register_diagnostic(span = $source, message = "middlewares não importam models, controllers nem views", severity = "error")
+}

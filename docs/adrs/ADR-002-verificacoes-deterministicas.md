@@ -16,7 +16,7 @@ Um comando único, `scripts/check.sh`, roda tudo. Modos: `estrutura`, `api`, `li
 | Aplicação sobe sem erros | boot em banco limpo | `scripts/check.sh api` |
 | Endpoints originais respondem (antes e depois) | coleção em `<projeto>/bruno/` | Bruno CLI |
 | Views/routes não importam models; models não importam controllers (Python) | contratos `layers` e `forbidden` | import-linter |
-| Views/routes não importam models; models não importam controllers (Node) | plugins em `lint/grit/` | Biome + ultracite + GritQL |
+| Views/routes não importam models; models não importam controllers; middlewares não importam camadas (Node) | plugins em `lint/grit/` | Biome + ultracite + GritQL |
 | SQL montado por string, segredo no código, `utcnow` | regras `S`, `DTZ003` | Ruff |
 | Skill presente e idêntica nos 3 projetos | `diff -r` | shell |
 | Catálogo com 8+ anti-patterns, 4 severidades e APIs deprecated | contagem de cabeçalhos `## AP-` | shell |

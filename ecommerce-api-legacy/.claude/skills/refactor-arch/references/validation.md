@@ -26,7 +26,8 @@ Banco limpo, mesmo comando de boot, mesma coleção. Nenhuma asserção é afrou
 ```toml
 [tool.ruff]
 line-length = 110
-extend-exclude = ["bruno", ".claude"]
+target-version = "py310"  # a menor versão que o projeto suporta
+extend-exclude = ["bruno"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "DTZ003"]
@@ -67,8 +68,14 @@ npm install --save-dev --save-exact @biomejs/biome ultracite
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "extends": ["ultracite/biome/core"],
-  "files": { "includes": ["src/**"] },
-  "plugins": ["./lint/grit/views-without-models.grit", "./lint/grit/models-without-controllers.grit"]
+  "files": {
+    "includes": ["!**/.*", "!**/bruno", "!**/lint", "!**/*.md", "!**/*.json"]
+  },
+  "plugins": [
+    "./lint/grit/views-without-models.grit",
+    "./lint/grit/models-without-controllers.grit",
+    "./lint/grit/middlewares-without-layers.grit"
+  ]
 }
 ```
 
@@ -102,7 +109,22 @@ or {
 }
 ```
 
-O ultracite precisa de um `.gitignore` no projeto ou na raiz; se o Biome reclamar da falta dele, crie um com `node_modules/`. Rode `npx biome check --write .` e corrija à mão o que sobrar, até `npx biome check .` sair sem erro. Não desligue os plugins; só desligue uma regra do preset se ela contrariar o framework, com o motivo no resumo.
+`lint/grit/middlewares-without-layers.grit`:
+
+```grit
+language js
+
+or {
+  `require($source)`,
+  JsImport() as $source
+} where {
+  $filename <: r".*/middlewares/.*",
+  $source <: r".*(?:models|controllers|views).*",
+  register_diagnostic(span = $source, message = "middlewares não importam models, controllers nem views", severity = "error")
+}
+```
+
+O preset já inclui `**` e as listas de `includes` se somam: `src/**` não restringe nada. Use as exclusões acima; sem `!**/.*`, o `--write` reescreve arquivos de pastas ocultas, inclusive os desta skill. O ultracite precisa de um `.gitignore` dentro do projeto (o da raiz do repositório não basta); se faltar, crie um com `node_modules/`. Rode `npx biome check --write .` e corrija à mão o que sobrar, até `npx biome check .` sair sem erro. Não desligue os plugins; só desligue uma regra do preset se ela contrariar o framework, com o motivo no resumo.
 
 Para provar que o lint de camadas está ativo, acrescente por um instante um import proibido, veja o erro e desfaça.
 

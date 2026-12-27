@@ -1,0 +1,27 @@
+[tool.ruff]
+line-length = 110
+extend-exclude = ["bruno"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "DTZ003"]
+
+[tool.importlinter]
+root_package = "src"
+
+[[tool.importlinter.contracts]]
+name = "camadas: views > controllers > models > config"
+type = "layers"
+layers = ["src.views", "src.controllers", "src.models", "src.config"]
+
+[[tool.importlinter.contracts]]
+name = "views não importam models"
+type = "forbidden"
+source_modules = ["src.views"]
+forbidden_modules = ["src.models"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "middlewares não conhecem as camadas de negócio"
+type = "forbidden"
+source_modules = ["src.middlewares"]
+forbidden_modules = ["src.models", "src.controllers", "src.views"]
